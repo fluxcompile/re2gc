@@ -1,0 +1,530 @@
+/* Debug text print: font, formatting, on-screen console. */
+#include "debug_print.h"
+#include "gx_func.h"
+#include "gx_types.h"
+#include "heap.h"
+#include "hsd_func.h"
+#include "msl_func.h"
+#include "sys.h"
+#include "va_args.h"
+
+/* One queued print line (0x9C bytes). */
+typedef struct PRINT_LINE {
+  struct PRINT_LINE *pNext; /* 0x00 */
+  long Hide;                /* 0x04 */
+  long X;                   /* 0x08 */
+  long Y;                   /* 0x0C */
+  GXColor Col;              /* 0x10 */
+  float Sx;                 /* 0x14 */
+  float Sy;                 /* 0x18 */
+  char Str[0x80];           /* 0x1C */
+} PRINT_LINE;
+
+/* Print state. */
+typedef struct {
+  long Unk0;            /* 0x00 */
+  long Unk4;            /* 0x04 */
+  long Count;           /* 0x08 */
+  long Max;             /* 0x0C */
+  PRINT_LINE *pBuf;     /* 0x10 */
+  PRINT_LINE *pCur;     /* 0x14 */
+  float X;              /* 0x18 */
+  float Y;              /* 0x1C */
+  float X0;             /* 0x20 */
+  float Line_h;         /* 0x24 */
+  float Sx;             /* 0x28 */
+  float Sy;             /* 0x2C */
+  uchar Unk30;          /* 0x30 */
+  GXColor Col;          /* 0x31 */
+} PRINT_STATE;
+
+long Dbg_print_gx_set();
+float Dbg_print_char_draw(long Ch, float X, float Y, GXColor Col, PRINT_LINE *pLine);
+long Dbg_print_str_draw(char *pStr, GXColor Col, PRINT_LINE *pLine);
+
+PRINT_STATE D_sys_print_18;
+#define PS D_sys_print_18
+
+/* Pen state saved by "#s" and restored by "#l". */
+static float Save_x;
+static float Save_y;
+static float Save_x0;
+static float Save_line_h;
+
+void *Dbg_print_init(void *pFont, long Max) {
+  DEBUG_PRINT("print font %x max %d\n", pFont, Max);
+  PS.Unk0 = 0;
+  PS.Unk4 = (long)pFont;
+  PS.Max = Max;
+  PS.pBuf = Sys_heap_alloc(&Sys_heap, Max * sizeof(PRINT_LINE));
+  PS.X0 = 0.0f;
+  PS.Line_h = 24.0f;
+  PS.Sx = 12.0f;
+  PS.Sy = 12.0f;
+  PS.Unk30 = 12;
+  PS.Col.r = 0xFF;
+  PS.Col.g = 0xFF;
+  PS.Col.b = 0xFF;
+  PS.Col.a = 0xFF;
+  PS.pCur = PS.pBuf;
+  PS.Count = 0;
+  PS.X = 10000.0f;
+  PS.Y = 10000.0f;
+  DEBUG_PRINT("print buffer %x\n", PS.pBuf);
+  return PS.pBuf;
+}
+
+void Dbg_print_exit(void) {
+  if (PS.pBuf) {
+    Sys_heap_free(&Sys_heap, PS.pBuf);
+  }
+  PS.pBuf = 0;
+}
+
+#ifndef DOL
+void Dbg_print_pos_set(long X, long Y) {
+  PS.X = X;
+  PS.Y = Y;
+}
+
+void Dbg_print_y_set(long Y) {
+  PS.Y = Y;
+}
+
+void Dbg_print_pos_save(long X, long Y, long Mode) {
+  if (Mode) {
+    Dbg_printf("#l");
+  } else {
+    Dbg_printf("#s");
+    PS.X = X;
+    PS.Y = Y;
+  }
+}
+#endif
+
+/* Sets the print color . */
+void Dbg_print_color_set(uchar r, uchar g, uchar b, uchar a) {
+  PS.Col.r = r;
+  PS.Col.g = g;
+  PS.Col.b = b;
+  PS.Col.a = a;
+}
+
+long Dbg_printf(char *fmt, ...) {
+  PRINT_LINE *p;
+  va_list ap;
+
+  if (PS.Count >= PS.Max - 1) {
+    return -1;
+  }
+  if (PS.Count != 0) {
+    PS.pCur[-1].pNext = PS.pCur;
+  }
+  p = PS.pCur;
+  p->pNext = 0;
+  p->Hide = 0;
+  p->X = PS.X;
+  p->Y = PS.Y;
+  p->Col.r = PS.Col.r;
+  p->Col.g = PS.Col.g;
+  p->Col.b = PS.Col.b;
+  p->Col.a = PS.Col.a;
+  p->Sx = PS.Sx;
+  p->Sy = PS.Sy;
+  va_start(ap, fmt);
+  vsprintf(p->Str, fmt, ap);
+  PS.Count++;
+  PS.pCur++;
+  PS.X = 10000.0f;
+  PS.Y = 10000.0f;
+  return 0;
+}
+
+#ifndef DOL
+long Dbg_printf_color(ulong Col, char *fmt, ...) {
+  PRINT_LINE *p;
+  va_list ap;
+
+  if (PS.Count >= PS.Max - 1) {
+    return -1;
+  }
+  if (PS.Count != 0) {
+    PS.pCur[-1].pNext = PS.pCur;
+  }
+  p = PS.pCur;
+  p->pNext = 0;
+  p->Hide = 0;
+  p->X = PS.X;
+  p->Y = PS.Y;
+  *(ulong *)&p->Col = Col;
+  p->Sx = PS.Sx;
+  p->Sy = PS.Sy;
+  va_start(ap, fmt);
+  vsprintf(p->Str, fmt, ap);
+  PS.Count++;
+  PS.pCur++;
+  PS.X = 10000.0f;
+  PS.Y = 10000.0f;
+  return 0;
+}
+
+long Dbg_printf_scale(float Sx, float Sy, char *fmt, ...) {
+  PRINT_LINE *p;
+  va_list ap;
+
+  if (PS.Count >= PS.Max - 1) {
+    return -1;
+  }
+  if (PS.Count != 0) {
+    PS.pCur[-1].pNext = PS.pCur;
+  }
+  p = PS.pCur;
+  p->pNext = 0;
+  p->Hide = 0;
+  p->X = PS.X;
+  p->Y = PS.Y;
+  p->Col.r = PS.Col.r;
+  p->Col.g = PS.Col.g;
+  p->Col.b = PS.Col.b;
+  p->Col.a = PS.Col.a;
+  p->Sx = Sx;
+  p->Sy = Sy;
+  va_start(ap, fmt);
+  vsprintf(p->Str, fmt, ap);
+  PS.Count++;
+  PS.pCur++;
+  PS.X = 10000.0f;
+  PS.Y = 10000.0f;
+  return 0;
+}
+
+long Dbg_printf_scale_color(float Sx, float Sy, ulong Col, char *fmt, ...) {
+  PRINT_LINE *p;
+  va_list ap;
+
+  if (PS.Count >= PS.Max - 1) {
+    return -1;
+  }
+  if (PS.Count != 0) {
+    PS.pCur[-1].pNext = PS.pCur;
+  }
+  p = PS.pCur;
+  p->pNext = 0;
+  p->Hide = 0;
+  p->X = PS.X;
+  p->Y = PS.Y;
+  *(ulong *)&p->Col = Col;
+  p->Sx = Sx;
+  p->Sy = Sy;
+  va_start(ap, fmt);
+  vsprintf(p->Str, fmt, ap);
+  PS.Count++;
+  PS.pCur++;
+  PS.X = 10000.0f;
+  PS.Y = 10000.0f;
+  return 0;
+}
+#endif
+
+void Dbg_print_draw(void) {
+  PRINT_LINE *p;
+
+  PS.X = PS.X0 = 0.0f;
+  PS.Y = 0.0f;
+  if (PS.Count != 0) {
+    for (p = PS.pBuf; p != 0; p = p->pNext) {
+      if (p->Hide) {
+        DEBUG_MES("print hidden\n");
+        continue;
+      }
+      if (10000.0f != p->X) {
+        PS.X = PS.X0 = p->X;
+      }
+      if (10000.0f != p->Y) {
+        PS.Y = p->Y;
+      }
+      Dbg_print_gx_set();
+      Dbg_print_str_draw(p->Str, p->Col, p);
+    }
+  }
+}
+
+void Dbg_print_clr(void) {
+  PS.pCur = PS.pBuf;
+  PS.Count = 0;
+  PS.X = 10000.0f;
+  PS.Y = 10000.0f;
+}
+
+long Dbg_print_gx_set(void) {
+  float Mtx[3][4];
+
+  HSD_ClearVtxDesc();
+  GXSetCurrentMtx(0);
+  HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), Mtx);
+  GXLoadPosMtxImm(Mtx, 0);
+  HSD_StateSetLineWidth(PS.Unk30, 5);
+  HSD_StateSetPointSize(PS.Unk30, 5);
+  HSD_SetupRenderMode(0x68000002);
+  GXSetVtxAttrFmt(0, 9, 0, 4, 0);
+  GXSetVtxAttrFmt(0, 11, 1, 5, 0);
+  GXSetVtxDesc(9, 1);
+  GXSetVtxDesc(11, 1);
+}
+
+/* Vector font: one row per glyph, pairs of line end points (x << 4 | y), 0xFF ends the glyph. */
+uchar Dbg_font_tbl[50][13] = {
+  {0x00, 0x60, 0x60, 0x66, 0x66, 0x06, 0x06, 0x00, 0xFF, 0x00, 0x00, 0x00, 0x00},
+  {0x30, 0x36, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
+  {0x00, 0x60, 0x60, 0x63, 0x63, 0x03, 0x03, 0x06, 0x06, 0x66, 0xFF, 0x00, 0x00},
+  {0x00, 0x60, 0x60, 0x66, 0x66, 0x06, 0x13, 0x63, 0xFF, 0x00, 0x00, 0x00, 0x00},
+  {0x00, 0x03, 0x03, 0x63, 0x40, 0x46, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
+  {0x60, 0x00, 0x00, 0x03, 0x03, 0x63, 0x63, 0x66, 0x66, 0x06, 0xFF, 0x00, 0x00},
+  {0x00, 0x06, 0x06, 0x66, 0x66, 0x63, 0x63, 0x03, 0xFF, 0x00, 0x00, 0x00, 0x00},
+  {0x00, 0x60, 0x60, 0x62, 0x62, 0x43, 0x43, 0x46, 0xFF, 0x00, 0x00, 0x00, 0x00},
+  {0x00, 0x60, 0x60, 0x66, 0x66, 0x06, 0x06, 0x00, 0x03, 0x63, 0xFF, 0x00, 0x00},
+  {0x63, 0x03, 0x03, 0x00, 0x00, 0x60, 0x60, 0x66, 0xFF, 0x00, 0x00, 0x00, 0x00},
+  {0x06, 0x30, 0x30, 0x66, 0x14, 0x54, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
+  {0x00, 0x40, 0x40, 0x61, 0x61, 0x66, 0x66, 0x06, 0x06, 0x00, 0x03, 0x63, 0xFF},
+  {0x60, 0x20, 0x20, 0x03, 0x03, 0x26, 0x26, 0x66, 0xFF, 0x00, 0x00, 0x00, 0x00},
+  {0x00, 0x30, 0x30, 0x63, 0x63, 0x36, 0x36, 0x06, 0x10, 0x16, 0xFF, 0x00, 0x00},
+  {0x60, 0x00, 0x00, 0x06, 0x06, 0x66, 0x03, 0x53, 0xFF, 0x00, 0x00, 0x00, 0x00},
+  {0x60, 0x00, 0x00, 0x06, 0x02, 0x42, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
+  {0x60, 0x30, 0x30, 0x02, 0x02, 0x06, 0x06, 0x66, 0x66, 0x63, 0x63, 0x33, 0xFF},
+  {0x00, 0x06, 0x60, 0x66, 0x03, 0x63, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
+  {0x10, 0x50, 0x16, 0x56, 0x30, 0x36, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
+  {0x50, 0x56, 0x56, 0x16, 0x16, 0x14, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
+  {0x00, 0x06, 0x60, 0x03, 0x03, 0x66, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
+  {0x00, 0x06, 0x06, 0x66, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
+  {0x06, 0x00, 0x00, 0x33, 0x33, 0x60, 0x60, 0x66, 0xFF, 0x00, 0x00, 0x00, 0x00},
+  {0x06, 0x00, 0x00, 0x66, 0x66, 0x60, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
+  {0x30, 0x63, 0x63, 0x36, 0x36, 0x03, 0x03, 0x30, 0xFF, 0x00, 0x00, 0x00, 0x00},
+  {0x06, 0x00, 0x00, 0x50, 0x50, 0x61, 0x61, 0x62, 0x62, 0x53, 0x53, 0x03, 0xFF},
+  {0x06, 0x02, 0x02, 0x60, 0x60, 0x64, 0x64, 0x06, 0x24, 0x46, 0x46, 0x66, 0xFF},
+  {0x06, 0x00, 0x00, 0x60, 0x60, 0x62, 0x62, 0x02, 0x32, 0x66, 0xFF, 0x00, 0x00},
+  {0x60, 0x00, 0x00, 0x66, 0x66, 0x06, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
+  {0x00, 0x60, 0x30, 0x36, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
+  {0x00, 0x06, 0x06, 0x66, 0x66, 0x60, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
+  {0x00, 0x02, 0x02, 0x36, 0x36, 0x62, 0x62, 0x60, 0xFF, 0x00, 0x00, 0x00, 0x00},
+  {0x00, 0x16, 0x16, 0x56, 0x56, 0x60, 0x32, 0x36, 0xFF, 0x00, 0x00, 0x00, 0x00},
+  {0x00, 0x66, 0x60, 0x06, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
+  {0x00, 0x32, 0x32, 0x60, 0x32, 0x36, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
+  {0x00, 0x60, 0x60, 0x06, 0x06, 0x66, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
+  {0x03, 0x63, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
+  {0x06, 0x66, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
+  {0x03, 0x22, 0x22, 0x44, 0x44, 0x63, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
+  {0x00, 0x63, 0x63, 0x06, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
+  {0x50, 0x16, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
+  {0x40, 0x22, 0x22, 0x24, 0x24, 0x46, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
+  {0x20, 0x42, 0x42, 0x44, 0x44, 0x26, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
+  {0x44, 0x26, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
+  {0x60, 0x03, 0x03, 0x66, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
+  {0x30, 0x36, 0x03, 0x63, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
+  {0x61, 0x01, 0x01, 0x65, 0x65, 0x05, 0x30, 0x36, 0xFF, 0x00, 0x00, 0x00, 0x00},
+  {0x01, 0x65, 0x61, 0x05, 0x30, 0x36, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
+  {0x20, 0x40, 0x20, 0x26, 0x26, 0x46, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
+  {0x20, 0x40, 0x40, 0x46, 0x26, 0x46, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
+};
+
+static inline void GXPosition2f32(float x, float y) {
+  GXWGFifo.f32 = x;
+  GXWGFifo.f32 = y;
+}
+
+static inline void GXColor4u8(const uchar r, const uchar g, const uchar b, const uchar a) {
+  GXWGFifo.u8 = r;
+  GXWGFifo.u8 = g;
+  GXWGFifo.u8 = b;
+  GXWGFifo.u8 = a;
+}
+
+/* Draws one character at X, Y and returns its width. */
+float Dbg_print_char_draw(long Ch, float X, float Y, GXColor Col, PRINT_LINE *pLine) {
+  long No;
+  long i;
+  uchar c0;
+  uchar c1;
+  float x0;
+  float x1;
+  float y0;
+  float y1;
+
+  if (Ch >= '0' && Ch <= '9') {
+    No = Ch - '0';
+  } else if (Ch >= 'A' && Ch <= 'Z') {
+    No = Ch - 'A' + 10;
+  } else if (Ch >= 'a' && Ch <= 'z') {
+    No = Ch - 'a' + 10;
+  } else {
+    switch (Ch) {
+    case '.':
+      GXBegin(0xB8, 0, 1);
+      GXPosition2f32(X + 0.3 * pLine->Sx, Y + 0.7 * pLine->Sy);
+      GXColor4u8(Col.r, Col.g, Col.b, Col.a);
+      return pLine->Sx;
+    case ':':
+      GXBegin(0xB8, 0, 2);
+      GXPosition2f32(X + 0.45 * pLine->Sx, Y + 0.2 * pLine->Sy);
+      GXColor4u8(Col.r, Col.g, Col.b, Col.a);
+      GXPosition2f32(X + 0.45 * pLine->Sx, Y + 0.6 * pLine->Sy);
+      GXColor4u8(Col.r, Col.g, Col.b, Col.a);
+      return pLine->Sx;
+    case '-':
+      No = 36;
+      break;
+    case '_':
+      No = 37;
+      break;
+    case '~':
+      No = 38;
+      break;
+    case '>':
+      No = 39;
+      break;
+    case '/':
+      No = 40;
+      break;
+    case '(':
+      No = 41;
+      break;
+    case ')':
+      No = 42;
+      break;
+    case ',':
+      No = 43;
+      break;
+    case '<':
+      No = 44;
+      break;
+    case '+':
+      No = 45;
+      break;
+    case '$':
+      No = 46;
+      break;
+    case '*':
+      No = 47;
+      break;
+    case '[':
+      No = 48;
+      break;
+    case ']':
+      No = 49;
+      break;
+    default:
+      return pLine->Sx;
+    }
+  }
+  i = 0;
+  while (i < 41 && Dbg_font_tbl[No][i] != 0xFF) {
+    c0 = Dbg_font_tbl[No][i++];
+    c1 = Dbg_font_tbl[No][i++];
+    x0 = 0.11f * (c0 >> 4);
+    y0 = 0.11f * (c0 & 0xF);
+    x1 = 0.11f * (c1 >> 4);
+    y1 = 0.11f * (c1 & 0xF);
+    GXBegin(0xA8, 0, 2);
+    GXPosition2f32(X + pLine->Sx * x0, Y + pLine->Sy * y0);
+    GXColor4u8(Col.r, Col.g, Col.b, Col.a);
+    GXPosition2f32(X + pLine->Sx * x1, Y + pLine->Sy * y1);
+    GXColor4u8(Col.r, Col.g, Col.b, Col.a);
+  }
+  return pLine->Sx;
+}
+
+GXColor Dbg_col_tbl[8] = {
+  {0xFF, 0x00, 0xFF, 0xFF}, {0xFF, 0xFF, 0x00, 0xFF}, {0x00, 0xFF, 0xFF, 0xFF}, {0xFF, 0xFF, 0xFF, 0xFF},
+  {0xFF, 0x80, 0x80, 0xFF}, {0x80, 0xFF, 0x80, 0xFF}, {0x80, 0x80, 0xFF, 0xFF}, {0xC4, 0xC4, 0xC4, 0xFF},
+};
+
+static inline long Hex_digit(uchar c) {
+  switch (c) {
+  case 0:
+  case 1:
+  case 2:
+  case 3:
+  case 4:
+  case 5:
+  case 6:
+  case 7:
+  case 8:
+  case 9:
+    return c - '0';
+  case 'a':
+  case 'b':
+  case 'c':
+  case 'd':
+  case 'e':
+  case 'f':
+    return c - 'a' + 10;
+  case 'A':
+  case 'B':
+  case 'C':
+  case 'D':
+  case 'E':
+  case 'F':
+    return c - 'A' + 10;
+  default:
+    return 0;
+  }
+}
+
+/* Draws a string. "#l"/"#s" load and save the pen, "#N" picks a color, "\\cRRGGBB" sets one, "\\n" is a new line. */
+long Dbg_print_str_draw(char *pStr, GXColor Col, PRINT_LINE *pLine) {
+  long i;
+  long n;
+
+  if (pStr == 0) {
+    return PS.X;
+  }
+  for (i = 0; pStr[i] != 0; i++) {
+    switch (pStr[i]) {
+    case '#':
+      i++;
+      n = pStr[i];
+      switch (n) {
+      case 'l':
+        PS.X = Save_x;
+        PS.Y = Save_y;
+        PS.X0 = Save_x0;
+        PS.Line_h = Save_line_h;
+        break;
+      case 's':
+        Save_x = PS.X;
+        Save_y = PS.Y;
+        Save_x0 = PS.X0;
+        Save_line_h = PS.Line_h;
+        break;
+      default:
+        Col = Dbg_col_tbl[n & 7];
+        break;
+      }
+      continue;
+    case '\n':
+      PS.X = PS.X0;
+      PS.Y += pLine->Sy;
+      continue;
+    case '\\':
+      i++;
+      switch (pStr[i]) {
+      case 'C':
+      case 'c':
+        Col.r = Hex_digit(pStr[i + 1]) * 16 + Hex_digit(pStr[i + 2]);
+        i += 2;
+        Col.g = Hex_digit(pStr[i + 1]) * 16 + Hex_digit(pStr[i + 2]);
+        i += 2;
+        Col.b = Hex_digit(pStr[i + 1]) * 16 + Hex_digit(pStr[i + 2]);
+        i += 2;
+        Col.a = 0xFF;
+        break;
+      case 'n':
+        PS.X = PS.X0;
+        PS.Y += pLine->Sy;
+        break;
+      }
+      break;
+    }
+    PS.X += Dbg_print_char_draw(pStr[i], PS.X, PS.Y + PS.Line_h, Col, pLine);
+  }
+  return PS.X;
+}

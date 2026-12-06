@@ -1,0 +1,622 @@
+Sections:
+	.text       type:code align:4
+	.ctors      type:rodata align:4
+	.dtors      type:rodata align:4
+	.rodata     type:rodata align:8
+	.data       type:data align:32
+	.bss        type:bss align:32
+
+game/sys_main.c:
+	.text       start:0x00000000 end:0x00000A7C
+	.data       start:0x00000000 end:0x00000138
+
+game/sys_atan.c:
+	.text       start:0x00000A7C end:0x00001100
+	.rodata     start:0x00000000 end:0x0000000C
+
+game/sys_frame.c:
+	.text       start:0x00001100 end:0x000019EC
+	.rodata     start:0x00000010 end:0x00000038
+	.bss        start:0x00000000 end:0x00000010
+
+game/sys_heap.c:
+	.text       start:0x000019EC end:0x00001F00
+	.data       start:0x00000138 end:0x00000150
+
+game/sys_line.c:
+	.text       start:0x00001F00 end:0x0000264C
+	.rodata     start:0x00000038 end:0x00000048
+	.bss        start:0x00000010 end:0x00000018
+
+game/sys_print.c:
+	.text       start:0x0000264C end:0x00004074
+	.rodata     start:0x00000048 end:0x00000090
+	.data       start:0x00000150 end:0x00000570
+	.bss        start:0x00000018 end:0x00000060
+
+game/sys_pad.c:
+	.text       start:0x00004074 end:0x00005180
+	.rodata     start:0x00000090 end:0x00000094
+	.data       start:0x00000570 end:0x000005F0
+	.bss        start:0x00000060 end:0x0000030C
+
+game/sys_mem.c:
+	.text       start:0x00005180 end:0x00005E30
+	.rodata     start:0x00000098 end:0x000000B8
+	.data       start:0x000005F0 end:0x000006C4
+	.bss        start:0x00000310 end:0x00000440
+
+game/sys_aram.c:
+	.text       start:0x00005E30 end:0x00006110
+	.bss        start:0x00000440 end:0x00000490
+
+game/sys_dvd.c:
+	.text       start:0x00006110 end:0x0000668C
+	.bss        start:0x00000490 end:0x000004B8
+
+game/sys_dvderr.c:
+	.text       start:0x0000668C end:0x000068D8
+	.data       start:0x000006C8 end:0x00000CA0
+	.bss        start:0x000004B8 end:0x000004C8
+
+game/player.c:
+	.text       start:0x000068D8 end:0x0000BDC0
+	.rodata     start:0x000000B8 end:0x000000F8
+	.data       start:0x00000CA0 end:0x00000E70
+	.bss        start:0x000004C8 end:0x000004DC
+
+game/libgte.c:
+	.text       start:0x0000BDC0 end:0x00011824
+	.rodata     start:0x000000F8 end:0x00001B50
+	.bss        start:0x000004E0 end:0x000005C8
+
+game/joint.c:
+	.text       start:0x00011824 end:0x00014340
+
+game/om.c:
+	.text       start:0x00014340 end:0x00015B4C
+	.bss        start:0x000005C8 end:0x00000940
+
+game/oma.c:
+	.text       start:0x00015B4C end:0x00017D5C
+	.rodata     start:0x00001B50 end:0x00001B60
+	.data       start:0x00000E70 end:0x00000F40
+	.bss        start:0x00000940 end:0x00000944
+
+game/door.c:
+	.text       start:0x00017D5C end:0x000193D8
+	.rodata     start:0x00001B60 end:0x00001B80
+	.data       start:0x00000F40 end:0x00001290
+	.bss        start:0x00000948 end:0x000009A0
+
+game/game.c:
+	.text       start:0x000193D8 end:0x0001BC4C
+	.data       start:0x00001290 end:0x00001360
+	.bss        start:0x000009A8 end:0x00001188
+
+game/em_set.c:
+	.text       start:0x0001BC4C end:0x0001CF94
+	.data       start:0x00001360 end:0x000013D8
+	.bss        start:0x00001188 end:0x000011C0
+
+game/em_sub.c:
+	.text       start:0x0001CF94 end:0x00021BC0
+	.rodata     start:0x00001B80 end:0x00001B90
+	.data       start:0x000013D8 end:0x000019E4
+
+game/em_sub2.c:
+	.text       start:0x00021BC0 end:0x00022708
+	.rodata     start:0x00001B90 end:0x00001BA0
+
+game/esp.c:
+	.text       start:0x00022708 end:0x0002505C
+	.data       start:0x000019E8 end:0x00001B88
+	.bss        start:0x000011C0 end:0x00007E50
+
+game/esp_r.c:
+	.text       start:0x0002505C end:0x00030F7C
+	.rodata     start:0x00001BA0 end:0x00001C38
+	.data       start:0x00001B88 end:0x00001BA8
+
+game/trans.c:
+	.text       start:0x00030F7C end:0x000310F4
+	.data       start:0x00001BA8 end:0x00001BE8
+	.bss        start:0x00007E50 end:0x00007E68
+
+game/main.c:
+	.text       start:0x000310F4 end:0x00033DC0
+	.data       start:0x00001BE8 end:0x00001D88
+	.bss        start:0x00007E68 end:0x0000B828
+
+game/cut_ck.c:
+	.text       start:0x00033DC0 end:0x00034078
+
+game/gc_stub.c:
+	.text       start:0x00034078 end:0x000343A0
+
+game/md_sub.c:
+	.text       start:0x000343A0 end:0x000355F4
+	.data       start:0x00001D88 end:0x00001F28
+
+game/next.c:
+	.text       start:0x000355F4 end:0x0003722C
+	.data       start:0x00001F28 end:0x00001FF0
+	.bss        start:0x0000B828 end:0x0000B900
+
+game/sabun.c:
+	.text       start:0x0003722C end:0x00037B8C
+
+game/mojidisp.c:
+	.text       start:0x00037B8C end:0x0003A2DC
+	.data       start:0x00001FF0 end:0x0000463C
+	.bss        start:0x0000B900 end:0x00010740
+
+game/monitor.c:
+	.text       start:0x0003A2DC end:0x0003AA0C
+	.bss        start:0x00010740 end:0x00010870
+
+game/movie_sfd.c:
+	.text       start:0x0003AA0C end:0x0003B2F8
+	.rodata     start:0x00001C38 end:0x00001C48
+	.data       start:0x00004640 end:0x00004860
+	.bss        start:0x00010870 end:0x00010880
+
+game/oba.c:
+	.text       start:0x0003B2F8 end:0x0003BD64
+	.bss        start:0x00010880 end:0x00010898
+
+game/pad.c:
+	.text       start:0x0003BD64 end:0x0003CA74
+	.rodata     start:0x00001C48 end:0x00001C50
+	.data       start:0x00004860 end:0x00004960
+	.bss        start:0x00010898 end:0x00010B38
+
+game/pl_wep.c:
+	.text       start:0x0003CA74 end:0x00040E84
+	.data       start:0x00004960 end:0x00009948
+
+game/pl_wep2.c:
+	.text       start:0x00040E84 end:0x00047654
+	.rodata     start:0x00001C50 end:0x00001CB8
+	.data       start:0x00009948 end:0x00009A00
+
+game/osp.c:
+	.text       start:0x00047654 end:0x00048CA4
+	.data       start:0x00009A00 end:0x00009D80
+	.bss        start:0x00010B40 end:0x00011BD0
+
+game/pc_sys.c:
+	.text       start:0x00048CA4 end:0x0004A29C
+	.rodata     start:0x00001CB8 end:0x00001CC0
+	.data       start:0x00009D80 end:0x0000B468
+	.bss        start:0x00011BD0 end:0x00011BD8
+
+game/pc_event.c:
+	.text       start:0x0004A29C end:0x0004B6C4
+	.data       start:0x0000B468 end:0x0000B820
+	.bss        start:0x00011BD8 end:0x00011C10
+
+game/room.c:
+	.text       start:0x0004B6C4 end:0x0004D058
+	.rodata     start:0x00001CC0 end:0x00001CE8
+	.data       start:0x0000B820 end:0x0000B8C8
+	.bss        start:0x00011C20 end:0x00011C60
+
+game/root_ck.c:
+	.text       start:0x0004D058 end:0x0004DCD8
+
+game/sca.c:
+	.text       start:0x0004DCD8 end:0x00052F1C
+	.rodata     start:0x00001CE8 end:0x00001D00
+	.data       start:0x0000B8C8 end:0x0000B980
+	.bss        start:0x00011C60 end:0x00011CA0
+
+game/sce_at.c:
+	.text       start:0x00052F1C end:0x00055240
+	.data       start:0x0000B980 end:0x0000B9C0
+	.bss        start:0x00011CA0 end:0x00011CC8
+
+game/sce0.c:
+	.text       start:0x00055240 end:0x000567BC
+	.data       start:0x0000B9C0 end:0x0000BD40
+	.bss        start:0x00011CC8 end:0x00013148
+
+game/sce1.c:
+	.text       start:0x000567BC end:0x0005A58C
+	.data       start:0x0000BD40 end:0x0000C0D4
+	.bss        start:0x00013148 end:0x00013150
+
+game/sce2.c:
+	.text       start:0x0005A58C end:0x0005ED30
+	.rodata     start:0x00001D00 end:0x00001D40
+	.data       start:0x0000C0D8 end:0x0000C2C8
+	.bss        start:0x00013150 end:0x00013180
+
+game/SND.c:
+	.text       start:0x0005ED30 end:0x00065094
+	.rodata     start:0x00001D40 end:0x00001DC0
+	.data       start:0x0000C2C8 end:0x0000CD40
+	.bss        start:0x00013180 end:0x000134C8
+
+game/sub.c:
+	.text       start:0x00065094 end:0x00065C58
+	.data       start:0x0000CD40 end:0x0000CD50
+	.bss        start:0x000134C8 end:0x00013510
+
+game/spl.c:
+	.text       start:0x00065C58 end:0x000698B0
+	.rodata     start:0x00001DC0 end:0x00002128
+	.data       start:0x0000CD50 end:0x0000CE7C
+
+game/spl_auto.c:
+	.text       start:0x000698B0 end:0x0006FD94
+	.rodata     start:0x00002128 end:0x00002168
+	.data       start:0x0000CE80 end:0x0000D4F4
+	.bss        start:0x00013510 end:0x00013528
+
+game/spl_sce.c:
+	.text       start:0x0006FD94 end:0x00071498
+	.rodata     start:0x00002168 end:0x00002198
+	.data       start:0x0000D4F8 end:0x0000D67C
+
+game/spl_sp.c:
+	.text       start:0x00071498 end:0x00073344
+	.rodata     start:0x00002198 end:0x00002218
+	.data       start:0x0000D680 end:0x0000DAB0
+
+game/status.c:
+	.text       start:0x00073344 end:0x000760AC
+	.data       start:0x0000DAB0 end:0x0000DBDC
+	.bss        start:0x00013528 end:0x00014350
+
+game/st_sub00.c:
+	.text       start:0x000760AC end:0x0007CC0C
+	.data       start:0x0000DBE0 end:0x0000DEDC
+	.bss        start:0x00014350 end:0x00014360
+
+game/st_sub01.c:
+	.text       start:0x0007CC0C end:0x0007F5C4
+	.rodata     start:0x00002218 end:0x00002228
+	.data       start:0x0000DEE0 end:0x0000DFF8
+	.bss        start:0x00014360 end:0x00014368
+
+game/st_sub02.c:
+	.text       start:0x0007F5C4 end:0x00080F4C
+	.data       start:0x0000DFF8 end:0x0000E0E8
+	.bss        start:0x00014370 end:0x00014588
+
+game/st_sub04.c:
+	.text       start:0x00080F4C end:0x000857D0
+	.rodata     start:0x00002228 end:0x00002248
+	.data       start:0x0000E0E8 end:0x0000F6C0
+	.bss        start:0x00014588 end:0x00014590
+
+game/moji_sub.c:
+	.text       start:0x000857D0 end:0x000874E0
+	.rodata     start:0x00002248 end:0x00002278
+	.data       start:0x0000F6C0 end:0x0000F7D8
+	.bss        start:0x00014590 end:0x0001BDB8
+
+game/config.c:
+	.text       start:0x000874E0 end:0x0008DDA4
+	.rodata     start:0x00002278 end:0x000022B0
+	.data       start:0x0000F7D8 end:0x0000F9F0
+	.bss        start:0x0001BDB8 end:0x0001CC30
+
+game/diedemo.c:
+	.text       start:0x0008DDA4 end:0x0008F634
+	.data       start:0x0000F9F0 end:0x0000FBE0
+	.bss        start:0x0001CC30 end:0x0001CC90
+
+game/diespr.c:
+	.text       start:0x0008F634 end:0x000919F8
+	.rodata     start:0x000022B0 end:0x000022B8
+	.data       start:0x0000FBE0 end:0x0000FCF8
+	.bss        start:0x0001CC90 end:0x0001CC98
+
+game/opening.c:
+	.text       start:0x000919F8 end:0x0009517C
+	.rodata     start:0x000022B8 end:0x000022D0
+	.data       start:0x0000FCF8 end:0x00010200
+	.bss        start:0x0001CC98 end:0x0001D6D0
+
+game/bopening.c:
+	.text       start:0x0009517C end:0x00096390
+	.data       start:0x00010200 end:0x00010690
+	.bss        start:0x0001D6D0 end:0x0001E168
+
+game/select.c:
+	.text       start:0x00096390 end:0x000992D0
+	.rodata     start:0x000022D0 end:0x000022E0
+	.data       start:0x00010690 end:0x00011830
+	.bss        start:0x0001E168 end:0x0001E690
+
+game/ending.c:
+	.text       start:0x000992D0 end:0x0009EF7C
+	.rodata     start:0x000022E0 end:0x00002348
+	.data       start:0x00011830 end:0x00012168
+	.bss        start:0x0001E690 end:0x00025968
+
+game/mem_card.c:
+	.text       start:0x0009EF7C end:0x000A9FBC
+	.rodata     start:0x00002348 end:0x00002360
+	.data       start:0x00012168 end:0x00012F98
+	.bss        start:0x00025968 end:0x000280B8
+
+game/title.c:
+	.text       start:0x000A9FBC end:0x000B19C0
+	.rodata     start:0x00002360 end:0x00002380
+	.data       start:0x00012F98 end:0x00013768
+	.bss        start:0x000280B8 end:0x00028620
+
+game/file_load.c:
+	.text       start:0x000B19C0 end:0x000B44AC
+	.data       start:0x00013768 end:0x00013770
+	.bss        start:0x00028620 end:0x0003C738
+
+game/spr.c:
+	.text       start:0x000B44AC end:0x000B625C
+	.rodata     start:0x00002380 end:0x00002398
+	.data       start:0x00013770 end:0x00013838
+	.bss        start:0x0003C738 end:0x0003C740
+
+game/result.c:
+	.text       start:0x000B625C end:0x000B84DC
+	.data       start:0x00013838 end:0x00013AB8
+	.bss        start:0x0003C740 end:0x0003F0C8
+
+game/em10.c:
+	.text       start:0x000B84DC end:0x000C8838
+	.rodata     start:0x00002398 end:0x00002488
+	.data       start:0x00013AB8 end:0x000143A8
+	.bss        start:0x0003F0C8 end:0x0003F0D8
+
+game/em20.c:
+	.text       start:0x000C8838 end:0x000CFA6C
+	.data       start:0x000143A8 end:0x00014708
+	.bss        start:0x0003F0D8 end:0x0003F0E0
+
+game/em21.c:
+	.text       start:0x000CFA6C end:0x000D4A0C
+	.data       start:0x00014708 end:0x000148E0
+
+game/em22.c:
+	.text       start:0x000D4A0C end:0x000DD790
+	.rodata     start:0x00002488 end:0x00002500
+	.data       start:0x000148E0 end:0x00014E48
+	.bss        start:0x0003F0E0 end:0x0003F0F8
+
+game/em23.c:
+	.text       start:0x000DD790 end:0x000E21D4
+	.rodata     start:0x00002500 end:0x000025B0
+	.data       start:0x00014E48 end:0x00015180
+	.bss        start:0x0003F0F8 end:0x0003F110
+
+game/em24.c:
+	.text       start:0x000E21D4 end:0x000E8790
+	.rodata     start:0x000025B0 end:0x00002600
+	.data       start:0x00015180 end:0x000155E0
+	.bss        start:0x0003F110 end:0x0003F128
+
+game/em25.c:
+	.text       start:0x000E8790 end:0x000F0038
+	.rodata     start:0x00002600 end:0x00002610
+	.data       start:0x000155E0 end:0x000159F8
+
+game/em26.c:
+	.text       start:0x000F0038 end:0x000F1334
+	.data       start:0x000159F8 end:0x00015A70
+
+game/em27.c:
+	.text       start:0x000F1334 end:0x000F51EC
+	.rodata     start:0x00002610 end:0x00002620
+	.data       start:0x00015A70 end:0x00015BB8
+
+game/em28.c:
+	.text       start:0x000F51EC end:0x000FC550
+	.rodata     start:0x00002620 end:0x00002690
+	.data       start:0x00015BB8 end:0x00015F60
+	.bss        start:0x0003F128 end:0x0003F138
+
+game/em29.c:
+	.text       start:0x000FC550 end:0x000FE1BC
+	.rodata     start:0x00002690 end:0x000026A0
+	.data       start:0x00015F60 end:0x0001624C
+	.bss        start:0x0003F138 end:0x0003F150
+
+game/em2a.c:
+	.text       start:0x000FE1BC end:0x001036F4
+	.data       start:0x00016250 end:0x00016AB8
+	.bss        start:0x0003F150 end:0x0003F160
+
+game/em2b.c:
+	.text       start:0x001036F4 end:0x00109824
+	.rodata     start:0x000026A0 end:0x000026B8
+	.data       start:0x00016AB8 end:0x000170B0
+	.bss        start:0x0003F160 end:0x0003F1B8
+
+game/em2c.c:
+	.text       start:0x00109824 end:0x00109A8C
+
+game/em2d.c:
+	.text       start:0x00109A8C end:0x0010B070
+	.data       start:0x000170B0 end:0x000171C8
+	.bss        start:0x0003F1B8 end:0x0003F1C0
+
+game/em2e.c:
+	.text       start:0x0010B070 end:0x001128E8
+	.data       start:0x000171C8 end:0x000174C0
+
+game/em2f.c:
+	.text       start:0x001128E8 end:0x00115248
+	.data       start:0x000174C0 end:0x00017670
+	.bss        start:0x0003F1C0 end:0x0003F1C8
+
+game/em30.c:
+	.text       start:0x00115248 end:0x0011DD84
+	.rodata     start:0x000026B8 end:0x00002708
+	.data       start:0x00017670 end:0x000178A8
+	.bss        start:0x0003F1C8 end:0x0003F1D8
+
+game/em31.c:
+	.text       start:0x0011DD84 end:0x001273B0
+	.rodata     start:0x00002708 end:0x00002730
+	.data       start:0x000178A8 end:0x00017A68
+	.bss        start:0x0003F1D8 end:0x0003F1E8
+
+game/em33.c:
+	.text       start:0x001273B0 end:0x0012EF48
+	.rodata     start:0x00002730 end:0x00002748
+	.data       start:0x00017A68 end:0x00017D90
+	.bss        start:0x0003F1E8 end:0x0003F1F8
+
+game/em34.c:
+	.text       start:0x0012EF48 end:0x0013BE30
+	.rodata     start:0x00002748 end:0x00002760
+	.data       start:0x00017D90 end:0x000181F8
+	.bss        start:0x0003F1F8 end:0x0003F208
+
+game/em36.c:
+	.text       start:0x0013BE30 end:0x001424C4
+	.rodata     start:0x00002760 end:0x00002778
+	.data       start:0x000181F8 end:0x000187F4
+	.bss        start:0x0003F208 end:0x0003F20C
+
+game/em37.c:
+	.text       start:0x001424C4 end:0x00147F20
+	.rodata     start:0x00002778 end:0x00002780
+	.data       start:0x000187F8 end:0x00018C48
+
+game/em38.c:
+	.text       start:0x00147F20 end:0x0014878C
+	.data       start:0x00018C48 end:0x00019160
+
+game/em3a.c:
+	.text       start:0x0014878C end:0x0014F6A0
+	.data       start:0x00019160 end:0x0001944C
+
+game/em3b.c:
+	.text       start:0x0014F6A0 end:0x00150D44
+	.data       start:0x00019450 end:0x00019500
+
+game/em3e.c:
+	.text       start:0x00150D44 end:0x00151020
+	.data       start:0x00019500 end:0x00019510
+
+game/em3f.c:
+	.text       start:0x00151020 end:0x001513E0
+	.data       start:0x00019510 end:0x00019540
+	.bss        start:0x0003F210 end:0x0003F250
+
+game/shi_han.c:
+	.text       start:0x001513E0 end:0x00156050
+	.rodata     start:0x00002780 end:0x000027F0
+	.data       start:0x00019540 end:0x00019614
+	.bss        start:0x0003F250 end:0x0004488C
+
+game/d_put.c:
+	.text       start:0x00156050 end:0x001648AC
+	.rodata     start:0x000027F0 end:0x00002850
+	.data       start:0x00019620 end:0x000199E0
+	.bss        start:0x00044890 end:0x00044950
+
+game/shiba01.c:
+	.text       start:0x001648AC end:0x00166BD4
+	.rodata     start:0x00002850 end:0x00002888
+	.data       start:0x000199E0 end:0x00019AB8
+	.bss        start:0x00044950 end:0x00044958
+
+game/gc_misc.c:
+	.text       start:0x00166BD4 end:0x00170300
+	.rodata     start:0x00002888 end:0x00002978
+	.data       start:0x00019AB8 end:0x0001A870
+	.bss        start:0x00044958 end:0x00044C08
+
+game/gx_model.c:
+	.text       start:0x00170300 end:0x0017AFAC
+	.rodata     start:0x00002978 end:0x000029C0
+	.data       start:0x0001A870 end:0x0001A878
+	.bss        start:0x00044C08 end:0x00044C40
+
+game/mc_card.c:
+	.text       start:0x0017AFAC end:0x0017DB28
+	.data       start:0x0001A878 end:0x0001AA28
+	.bss        start:0x00044C40 end:0x00058D98
+
+game/mc_main.c:
+	.text       start:0x0017DB28 end:0x0017E928
+	.rodata     start:0x000029C0 end:0x000029C8
+	.data       start:0x0001AA28 end:0x0001AA98
+
+game/emd_test.c:
+	.text       start:0x0017E928 end:0x0017FB00
+	.rodata     start:0x000029C8 end:0x00002A58
+	.data       start:0x0001AA98 end:0x0001B1F0
+	.bss        start:0x00058D98 end:0x00059120
+
+game/gx_tex.c:
+	.text       start:0x0017FB00 end:0x00189F94
+	.rodata     start:0x00002A58 end:0x00002A60
+	.data       start:0x0001B1F0 end:0x0001B260
+	.bss        start:0x00059120 end:0x00059160
+
+game/byteorder.c:
+	.text       start:0x00189F94 end:0x0018A090
+
+game/snd_sub.c:
+	.text       start:0x0018A090 end:0x00190C70
+	.rodata     start:0x00002A60 end:0x00002A78
+	.data       start:0x0001B260 end:0x0001FF20
+	.bss        start:0x00059160 end:0x00059988
+
+game/movie_sub_HVQM.c:
+	.text       start:0x00190C70 end:0x001926AC
+	.rodata     start:0x00002A78 end:0x00002A80
+	.data       start:0x0001FF20 end:0x0001FFB8
+	.bss        start:0x00059988 end:0x000599E8
+
+game/stream_pcm.c:
+	.text       start:0x001926AC end:0x00194434
+	.data       start:0x0001FFB8 end:0x00023B80
+	.bss        start:0x000599E8 end:0x00059A28
+
+game/hvqm_bufa.c:
+	.text       start:0x00194434 end:0x00194850
+	.data       start:0x00023B80 end:0x00023BA0
+
+game/hvqm_bufv.c:
+	.text       start:0x00194850 end:0x00194D38
+	.data       start:0x00023BA0 end:0x00023BC0
+
+game/HVQM4PlayerEx.c:
+	.text       start:0x00194D38 end:0x00197554
+	.data       start:0x00023BC0 end:0x00023C78
+	.bss        start:0x00059A28 end:0x00059A38
+
+game/hvqm_alloc.c:
+	.text       start:0x00197554 end:0x0019764C
+	.data       start:0x00023C78 end:0x00023C80
+
+game/spr_test.c:
+	.text       start:0x0019764C end:0x001981CC
+	.rodata     start:0x00002A80 end:0x00002AB0
+	.data       start:0x00023C80 end:0x00023ED8
+	.bss        start:0x00059A38 end:0x00059A58
+
+game/tera_mem.c:
+	.text       start:0x001981CC end:0x00198838
+	.bss        start:0x00059A58 end:0x000D6AA0
+
+game/tera_list.c:
+	.text       start:0x00198838 end:0x00199A88
+	.data       start:0x00023ED8 end:0x00023EEC
+	.bss        start:0x000D6AA0 end:0x000D6AC0
+
+game/tera_eff.c:
+	.text       start:0x00199A88 end:0x001A3098
+	.rodata     start:0x00002AB0 end:0x00002B38
+	.bss        start:0x000D6AC0 end:0x000D7F90
+
+game/tera_view.c:
+	.text       start:0x001A3098 end:0x001A44AC
+	.rodata     start:0x00002B38 end:0x00002BA4

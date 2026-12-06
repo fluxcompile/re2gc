@@ -1,0 +1,22 @@
+#ifndef PAD_BUTTON_H
+#define PAD_BUTTON_H
+
+/* PAD_STATUS.Last, Trg, Button, Down and Up. */
+#define PAD_BUTTON_LEFT 0x1
+#define PAD_BUTTON_RIGHT 0x2
+#define PAD_BUTTON_DOWN 0x4
+#define PAD_BUTTON_UP 0x8
+#define PAD_TRIGGER_Z 0x10
+#define PAD_TRIGGER_R 0x20
+#define PAD_TRIGGER_L 0x40
+#define PAD_BUTTON_A 0x100
+#define PAD_BUTTON_B 0x200
+#define PAD_BUTTON_X 0x400
+#define PAD_BUTTON_Y 0x800
+#define PAD_BUTTON_START 0x1000
+#define PAD_STICK_UP 0x10000
+#define PAD_STICK_DOWN 0x20000
+#define PAD_STICK_LEFT 0x40000
+#define PAD_STICK_RIGHT 0x80000
+
+#endif

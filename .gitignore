@@ -1,0 +1,55 @@
+# IDE folders
+.idea/
+.vs/
+*.swp
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Caches
+__pycache__
+*.pyc
+.mypy_cache
+.cache/
+.venv/
+venv/
+
+# Original game files (never commit copyrighted game data)
+orig/*/*
+!orig/*/.gitkeep
+*.iso
+*.gcm
+*.rvz
+*.ciso
+*.gcz
+*.wbfs
+*.nfs
+*.tgc
+*.dol
+*.rel
+*.elf
+*.o
+*.map
+*.MAP
+*.bin
+
+# Build files
+build/
+.ninja_*
+build.ninja
+
+# decompctx output
+ctx.*
+*.ctx
+
+# Generated configs
+objdiff.json
+compile_commands.json
+
+# Miscellaneous
+/*.txt
+*.exe
+*.dll

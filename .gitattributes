@@ -1,0 +1,8 @@
+# Text files are stored and checked out with LF on every platform (the tools and the compilers' sources expect it)
+* text=auto eol=lf
+
+# Explicitly declare text files
+*.py   text
+
+# Windows batch files need CRLF
+*.bat  text eol=crlf

@@ -1,0 +1,70 @@
+# Resident Evil 2 (USA) for GameCube - GHAE08
+# Options: https://github.com/encounter/dtk-template/blob/main/config/GAMEID/config.example.yml
+object_base: orig/GHAE08
+object: sys/main.dol
+hash: 6f637ac92eb90ee605abf36f2ddd574f3e2029d1
+symbols: config/GHAE08/symbols.txt
+splits: config/GHAE08/splits.txt
+# Game built Jun 2002 against the Dec 2001 Dolphin SDK; CodeWarrior GC 1.3.x era.
+# Revisit once the compiler version is pinned down by matching SDK/runtime functions.
+mw_comment_version: 10
+
+# SDK functions nothing references that RE2's link kept anyway; linked C units would
+# otherwise dead-strip them.
+force_active:
+- Aram_base
+- Aram_size
+- Aram_dma_busy
+- Aram_dma_req
+- Sys_heap_free_all
+- GXSetTevKColor
+- fn_800AFA28
+- fn_800AFA30
+- D_snd_sub_59160
+- CARDRenameAsync
+- CARDGetXferredBytes
+- DVDFastOpen
+- GXPeekARGB
+- GXNtsc480Prog
+- OSGetProgressiveMode
+- OSSetProgressiveMode
+- VIGetDTVStatus
+- HSD_PadRumbleOn
+- HSD_PadRumbleRemove
+- HSD_PadRumbleAdd
+- HSD_Rumble_80378524
+- HSD_PadRumbleInterpret
+- HSD_PadRumbleInit
+- HSD_ResetHeap
+
+# Constants, not pointers: GX register masks (0x800F3FFF etc.) in the table at
+# .data 0x800B48C8 that happen to fall in tera_mem.c's .bss heap range.
+block_relocations:
+- source: .data:0x800B4B2C
+- source: .data:0x800B4BB8
+- source: .data:0x800B4C30
+- source: .data:0x800B4CD0
+- source: .data:0x800B4D5C
+- source: .data:0x800B4D98
+- source: .data:0x800B4DC0
+- source: .data:0x800B4DFC
+- source: .data:0x800B4E38
+
+# Game code: one REL per scenario character, built from the same source.
+modules:
+- object: files/leon.rel
+  hash: 82eb11912c92e748907f763482821fcc8dd23ee6
+  symbols: config/GHAE08/leon/symbols.txt
+  splits: config/GHAE08/leon/splits.txt
+  # SND.c .bss padding that nothing references by name (the code reaches it through the pool base).
+  force_active: [Snd_main_name, D_snd_132E9, D_snd_133F2, D_snd_sub_59160]
+  # Self-loop branch to its own function start; the original has no reloc here.
+  block_relocations:
+  - source: .text:0x6533C
+- object: files/claire.rel
+  hash: 52b9c3e59c720dd455af8962e520f25f092daf51
+  symbols: config/GHAE08/claire/symbols.txt
+  splits: config/GHAE08/claire/splits.txt
+  force_active: [Snd_main_name, D_snd_132E9, D_snd_133F2, D_snd_sub_59160]
+  block_relocations:
+  - source: .text:0x6511C

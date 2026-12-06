@@ -1,0 +1,104 @@
+#ifndef OS_FUNC_H
+#define OS_FUNC_H
+
+#include "os_types.h"
+
+struct CARDFileInfo;
+struct DVDDir;
+struct DVDDirEntry;
+struct OSFontHeader;
+struct OSAlarm;
+struct REL_HEAD;
+
+void AIInit(uchar *stack);
+void AIInitDMA(void *p, ulong n);
+void *AIRegisterDMACallback(void *cb);
+void AIReset(void);
+void AISetDSPSampleRate(ulong rate);
+void AIStartDMA(void);
+ulong ARGetSize(void);
+ulong ARInit(ulong *stackIndex, ulong numEntries);
+void ARQInit(void);
+void ARQPostRequest(ARQ_REQUEST *pReq, ulong Owner, ulong Type, ulong Prio, ulong Src, ulong Dst, ulong Size,
+                    long (*Cb)(ulong pReq));
+void ARQReset(void);
+long CARDCheckAsync(long chan, CARDCallback callback);
+long CARDClose(struct CARDFileInfo *fileInfo);
+long CARDCreateAsync(long chan, char *fileName, u32 size, struct CARDFileInfo *fileInfo, CARDCallback callback);
+long CARDDeleteAsync(long chan, char *fileName, CARDCallback callback);
+long CARDFormatAsync(long chan, CARDCallback callback);
+long CARDFreeBlocks(long chan, long *byteNotUsed, long *filesNotUsed);
+long CARDGetEncoding(long chan, u16 *encode);
+long CARDGetMemSize(long chan, u16 *size);
+long CARDGetResultCode(long chan);
+long CARDGetSectorSize(long chan, u32 *size);
+long CARDGetStatus(long chan, long fileNo, CARDStat *stat);
+void CARDInit(void);
+long CARDMountAsync(long chan, void *workArea, CARDCallback detachCallback, CARDCallback attachCallback);
+long CARDOpen(long chan, char *fileName, struct CARDFileInfo *fileInfo);
+long CARDProbe(long chan);
+long CARDReadAsync(struct CARDFileInfo *fileInfo, void *addr, long length, long offset, CARDCallback callback);
+long CARDSetStatusAsync(long chan, long fileNo, CARDStat *stat, CARDCallback callback);
+long CARDUnmount(long chan);
+long CARDWriteAsync(struct CARDFileInfo *fileInfo, void *addr, long length, long offset, CARDCallback callback);
+void DCFlushRange(void *addr, ulong nBytes);
+void DCFlushRangeNoSync(void *p, ulong n);
+void DCStoreRange(void *p, ulong n);
+long DVDCancel(DVDCommandBlock *block);
+long DVDCheckDisk(void);
+long DVDClose(void *fileInfo);
+long DVDConvertPathToEntrynum(char *Path);
+long DVDGetCommandBlockStatus(DVDFileInfo *fi);
+long DVDGetDriveStatus(void);
+long DVDGetTransferredSize(DVDFileInfo *fi);
+void DVDInit(void);
+long DVDOpen(char *fileName, void *fileInfo);
+int DVDOpenDir(char *dirName, struct DVDDir *dir);
+long DVDReadAsyncPrio(void *fileInfo, void *addr, long length, long offset, void *cb, long prio);
+int DVDReadDir(struct DVDDir *dir, struct DVDDirEntry *dirent);
+long DVDReadPrio(void *fileInfo, void *addr, long length, long offset, long prio);
+void *OSAllocFromArenaLo(ulong size, ulong align);
+void *OSAllocFromHeap(long heap, ulong size);
+long OSCheckActiveThreads(void);
+long OSCheckHeap(void *pHeap);
+long OSCreateThread(void *thread, void *func, void *param, void *stack, ulong stackSize, long priority, ushort attr);
+long OSDisableInterrupts(void);
+void OSFreeToHeap(long heap, void *ptr);
+void *OSGetArenaHi(void);
+void *OSGetArenaLo(void);
+OSThread *OSGetCurrentThread(void);
+u16 OSGetFontEncode(void);
+char *OSGetFontTexel(char *str, void *image, long pos, long stride, long *width);
+char *OSGetFontTexture(char *str, void **image, long *x, long *y, long *width);
+char *OSGetFontWidth(char *str, long *width);
+long OSGetResetButtonState(void);
+ulong OSGetResetCode();
+ulong OSGetSoundMode(void);
+ulong OSGetTick(void);
+long long OSGetTime(void);
+void OSInit(void);
+void *OSInitAlloc(void *lo, void *hi, long maxHeaps);
+long OSInitFont(struct OSFontHeader *font);
+long OSIsThreadTerminated(void *thread);
+long OSJoinThread(OSThread *thread, void **val);
+long OSLink(struct REL_HEAD *module, void *bss);
+long OSLoadFont(struct OSFontHeader *font, void *tmp);
+void OSPanic(const char *file, long line, const char *msg, ...);
+void OSReport(const char *msg, ...);
+void OSResetSystem(long a, long b, long c);
+long OSRestoreInterrupts(long level);
+long OSResumeThread(void *thread);
+void OSSetAlarm(struct OSAlarm *a, long long tick, void *handler);
+void OSSetArenaLo(void *lo);
+void OSSetSoundMode(ulong Mode);
+long OSSuspendThread(OSThread *t);
+void OSTicksToCalendarTime(long long, void *);
+long OSUnlink(struct REL_HEAD *module);
+ulong VIGetNextField(void);
+ulong VIGetRetraceCount(void);
+ulong VIGetTvFormat(void);
+void VIInit(void);
+void VISetBlack(long a);
+void VIWaitForRetrace(void);
+
+#endif
